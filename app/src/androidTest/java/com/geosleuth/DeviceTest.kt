@@ -5,13 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.util.Log
-import com.google.android.gms.tasks.Tasks
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
-import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
-import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.geosleuth.engine.PythonHost
@@ -56,22 +49,6 @@ class DeviceTest {
     Log.i("DeviceTest", r.output)
     println(r.output)
     assertTrue(r.output, r.code == 0 && "CLER" in r.output)
-  }
-
-  /** Where the time in text recognition goes: each recognizer alone, cold and warm, on empty and full images. */
-  @Test fun recognizerTimes() {
-    val clients = mapOf("latin" to TextRecognizerOptions.DEFAULT_OPTIONS, "chinese" to ChineseTextRecognizerOptions.Builder().build(),
-      "japanese" to JapaneseTextRecognizerOptions.Builder().build(), "korean" to KoreanTextRecognizerOptions.Builder().build())
-      .mapValues { TextRecognition.getClient(it.value) }
-    fun picture(w: Int, h: Int, text: String) = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-      .also { Canvas(it).apply { drawColor(Color.WHITE); drawText(text, 40f, h / 2f, Paint().apply { textSize = 60f; isAntiAlias = true }) } }
-    val pictures = mapOf("empty 600x400" to picture(600, 400, ""), "text 600x400" to picture(600, 400, "RUE CLER"), "text 2400x1350" to picture(2400, 1350, "RUE CLER"))
-    Log.i("DeviceTest", "${Runtime.getRuntime().availableProcessors()} processors")
-    for ((name, client) in clients) for ((kind, b) in pictures) repeat(2) {
-      val t = System.nanoTime()
-      Tasks.await(client.process(InputImage.fromBitmap(b, 0)))
-      Log.i("DeviceTest", "$name, $kind: ${(System.nanoTime() - t) / 1_000_000} ms")
-    }
   }
 
   /** Downloads the models, so it needs a network. */
