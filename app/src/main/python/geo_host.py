@@ -23,6 +23,7 @@ from pathlib import Path
 
 MAX_BODY = 64 * 1024 * 1024
 MAX_OUTPUT = 16_000
+OCR_SIDE = 2400   # a quarter of a 12-megapixel photo fits without loss, so small text survives in ocr.py's tiles
 
 _scripts = None
 _models = None
@@ -108,6 +109,8 @@ def _execute(script, args, out, err):
     path = _scripts / script
     if path.parent != _scripts or not path.is_file():
         raise FileNotFoundError(script)
+    if script == "ocr.py":
+        args = _ocr_args(args)
     saved = sys.argv, sys.stdout, sys.stderr
     so = io.TextIOWrapper(out, encoding="utf-8", errors="replace", write_through=True)
     se = so if err is out else io.TextIOWrapper(err, encoding="utf-8", errors="replace", write_through=True)
@@ -127,6 +130,20 @@ def _execute(script, args, out, err):
         sys.argv, sys.stdout, sys.stderr = saved
         for s in {so, se}:
             s.detach()   # closing the wrapper would close the caller's buffer
+
+
+def _ocr_args(args):
+    """Leave out ocr.py's double-size pass where OCR_SIDE would undo it: it costs minutes and up to a gigabyte."""
+    from PIL import Image
+    photo = next((a for a in args if os.path.isfile(a)), None)
+    if photo is None or any(a.startswith("--upscale") for a in args):
+        return args
+    try:
+        with Image.open(photo) as im:
+            large = max(im.size) >= OCR_SIDE
+    except (OSError, Image.DecompressionBombError):
+        return args   # ocr.py reports it
+    return [*args, "--upscale", "1"] if large else args
 
 
 def _subprocess_run(cmd, stdout=None, stderr=None, capture_output=False, text=False, encoding=None, errors=None,

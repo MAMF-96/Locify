@@ -164,3 +164,19 @@ def test_board_prints_what_the_app_looks_for(tmp_path):
     board("falsify", "Tower", "--text", "gone if the river is on the left")
     passed = board("check")["output"]
     assert "Result: pass" in passed, passed
+
+
+@pytest.mark.parametrize("size, calls", [((3000, 1500), 5), ((1000, 500), 6)])
+def test_text_recognition_gets_no_oversized_images(tmp_path, monkeypatch, size, calls):
+    seen = []
+
+    def ocr(png):
+        w, h = Image.open(io.BytesIO(png)).size
+        seen.append((w, h))
+        return [{"text": "EDGE", "conf": 0.9, "box": [w // 2, 0, w, h]}] if len(seen) == 1 else []
+    monkeypatch.setattr(geo_host, "ocr", ocr)
+    Image.new("RGB", size).save(tmp_path / "p.jpg")
+    r = run("ocr.py", "p.jpg", "--out", "o.json", cwd=tmp_path)
+    assert r["code"] == 0, r["output"]
+    assert len(seen) == calls and max(max(s) for s in seen) <= geo_host.OCR_SIDE
+    assert json.loads((tmp_path / "o.json").read_text())["items"][0]["box"] == [size[0] // 2, 0, *size]

@@ -12,8 +12,8 @@ android {
     applicationId = "com.aistudio.applet.wvyota"
     minSdk = 24
     targetSdk = 36
-    versionCode = 5
-    versionName = "2.2.1"
+    versionCode = 6
+    versionName = "2.2.2"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     // Chaquopy reads this block only, so x86_64 (emulators, ChromeOS) cannot be limited to debug builds
     ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
