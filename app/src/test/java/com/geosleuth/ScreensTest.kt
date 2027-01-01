@@ -120,5 +120,7 @@ class ScreensTest {
     val settings = Settings(compose.activity, PlainVault)
     show("settings") { SettingsScreen(settings, prefs, onBack = {}) }
     compose.onNodeWithText("Save and test").performScrollTo().assertIsEnabled()
+    compose.onNodeWithText("Locify runs the GeoSleuth skill", substring = true).performScrollTo().assertIsDisplayed()
+    picture("settings_about")
   }
 }

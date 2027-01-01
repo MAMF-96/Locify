@@ -52,7 +52,7 @@ class Updater(
 
   suspend fun download(release: Release, onPercent: (Int) -> Unit): File = withContext(Dispatchers.IO) {
     folder.mkdirs()
-    val apk = File(folder, "GeoSleuth-${release.version}.apk")
+    val apk = File(folder, "Locify-${release.version}.apk")
     val sha = MessageDigest.getInstance("SHA-256")
     client.newCall(Request.Builder().url(release.url).build()).execute().use { r ->
       if (!r.isSuccessful) throw IOException("GitHub answered ${r.code}")

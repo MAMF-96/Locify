@@ -82,7 +82,9 @@ fun SettingsScreen(settings: Settings, preferences: Preferences, onBack: () -> U
         onValueChangeFinished = { settings.setMaxSteps(steps.roundToInt()) })
     }
     update()
-    Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Section(stringResource(R.string.settings_about_title)) {
+      Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.bodyMedium)
+    }
   }
 }
 

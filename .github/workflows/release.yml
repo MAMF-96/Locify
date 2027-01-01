@@ -26,5 +26,5 @@ jobs:
       - run: ./gradlew :app:testDebugUnitTest :app:assembleRelease
       - run: |
           VERSION=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
-          mv app/build/outputs/apk/release/app-release.apk "GeoSleuth-$VERSION.apk"
-          gh release create "v$VERSION" "GeoSleuth-$VERSION.apk" --target "$GITHUB_SHA" --title "GeoSleuth $VERSION" --generate-notes
+          mv app/build/outputs/apk/release/app-release.apk "Locify-$VERSION.apk"
+          gh release create "v$VERSION" "Locify-$VERSION.apk" --target "$GITHUB_SHA" --title "Locify $VERSION" --generate-notes

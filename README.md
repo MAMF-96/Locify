@@ -1,8 +1,8 @@
-# GeoSleuth
+# Locify
 
 An Android app that runs the [geo-sleuth](https://github.com/Oldcircle/geo-sleuth) agent skill on the phone. The skill normally runs inside a desktop AI agent such as Claude Code. Here the app is the agent: it gives your AI model the skill's instructions, runs the skill's own Python scripts when the model asks for them, and shows you every step.
 
-There is no GeoSleuth server and no account. You bring an API key for Anthropic, Google Gemini, OpenAI, or any OpenAI-compatible server.
+There is no Locify server and no account. You bring an API key for Anthropic, Google Gemini, OpenAI, or any OpenAI-compatible server.
 
 ## Install and update
 

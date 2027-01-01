@@ -1,5 +1,5 @@
 {
-  "name": "GeoSleuth",
+  "name": "Locify",
   "description": "Runs the open-source geo-sleuth photo geolocation skill on an Android phone, with your own AI model key.",
   "requestFramePermissions": [],
   "majorCapabilities": []
