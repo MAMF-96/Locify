@@ -159,7 +159,7 @@ def case(apk):
     shot("3-new")
     tap("I took this photo", scroll=True)
     tap("^Start investigation$", scroll=True)
-    tap("^Allow$", 20)
+    tap("(?i)^allow$", 20)
     shot("4-running")
     wait(re.escape(CONCLUSION), 400)
     shot("5-answer")
@@ -181,7 +181,7 @@ def update(apk, version):
     tap("^Download$")
     tap("^Install$", 300)
     shot("2-installer")
-    tap("^(Update|Install)$", 60)
+    tap("(?i)^(update|install)$", 60)
     for _ in range(60):
         if f"versionName={version}" in adb("shell", "dumpsys", "package", PKG):
             print("updated to", version)
