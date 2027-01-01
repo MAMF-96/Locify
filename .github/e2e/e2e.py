@@ -78,7 +78,8 @@ FINISH = "finish", {"conclusion": CONCLUSION, "lat": 48.8566, "lon": 2.3062, "ra
                     "missing": "Everything; this is a test.", "confidence": {"city": "high"}, "evidence_image": "evidence.jpg"}
 # (tool call, what its output must contain)
 SCRIPT = [
-    (run("intake.py", "photo.jpg", "--out-dir", "intake"), "48.85"),  # the GPS position survived the file picker
+    (run("intake.py", "photo.jpg", "--out-dir", "intake"), "exit code 0"),
+    (("read_file", {"path": "intake/intake.md"}), "48.85"),  # the GPS position survived the file picker
     (("view_image", {"path": "photo.jpg"}), "1200x800"),
     (run("ocr.py", "photo.jpg"), "CLER"),
     (run("match.py", "rank", "--query", "photo.jpg", "--images", ".", "--method", "both"), "exit code 0"),
