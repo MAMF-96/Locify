@@ -1,146 +1,74 @@
-# GeoSleuth: Mobile Client & Backend for Geo-Sleuth Agent Skill
+# GeoSleuth
 
-GeoSleuth is a production-grade Android application and FastAPI backend running the open-source **geo-sleuth** agent skill ([Oldcircle/geo-sleuth](https://github.com/Oldcircle/geo-sleuth)). The skill is a comprehensive investigative OSINT playbook (`SKILL.md`) backed by 28 specialized Python scripts designed to pinpoint the exact location and orientation where a photograph was taken.
+An Android app that runs the [geo-sleuth](https://github.com/Oldcircle/geo-sleuth) agent skill on the phone. The skill normally runs inside a desktop AI agent such as Claude Code. Here the app is the agent: it gives your AI model the skill's instructions, runs the skill's own Python scripts when the model asks for them, and shows you every step.
 
----
+There is no GeoSleuth server and no account. You bring an API key for Anthropic, Google Gemini, OpenAI, or any OpenAI-compatible server.
 
-## Architecture Overview
+## How it works
 
 ```
-┌───────────────────────────────────────────────┐
-│              Android Client                   │
-│  (Kotlin + Jetpack Compose, Material 3)       │
-│  • Photo Picker (0-permission)                │
-│  • Live SSE Progress Timeline                 │
-│  • Interactive Canvas Map & Heading Wedge     │
-│  • Pinch-to-Zoom Evidence Image Viewer        │
-│  • Tiered Confidence Table (City/Area/Road)   │
-│  • Tool-Verified Reasoning Chain              │
-│  • Offline History (Room Database)            │
-└───────────────────────┬───────────────────────┘
-                        │ HTTP / SSE / REST
-┌───────────────────────▼───────────────────────┐
-│           FastAPI Backend (Docker)            │
-│  • /health (Doctor diagnostics & allowlist)   │
-│  • /jobs (Job orchestration & sandbox)        │
-│  • /jobs/{id}/events (Server-Sent Events)     │
-│  • /jobs/{id}/files/{name} (evidence.jpg)     │
-│  • 24-Hour Auto-Deletion Daemon               │
-├───────────────────────────────────────────────┤
-│            Geo-Sleuth Agent Loop              │
-│  • System Prompt: skills/geo-sleuth/SKILL.md  │
-│  • Gemini Function Calling Engine             │
-│  • Tool Sandbox (No shell, 20 KB cap)         │
-│  • 28 Allowlisted Python Scripts              │
-│    (doctor, intake, board, sun, sat_scan,     │
-│     osm, overpass, streetview, match, etc.)   │
-└───────────────────────────────────────────────┘
+photo ─► InvestigationService ─► Agent ◄──► your AI provider
+                                   │
+                                 Tools: run_script, view_image, read_file, write_file, list_files, finish
+                                   │
+                                 Python 3.10 (Chaquopy): the unmodified geo-sleuth scripts
+                                   │
+              maps, satellite, elevation, street view     ONNX Runtime and ML Kit on the phone
 ```
 
----
+| Path | Content |
+|---|---|
+| `app/src/main/assets/geo-sleuth/` | The skill, copied unchanged from upstream commit `4f62919e0df45241148ccdd681bf51521a644534` |
+| `app/src/main/python/geo_host.py` | Lets the scripts run in one process: replaces `uv run`, `curl`, time limits and cancelling |
+| `app/src/main/python/{torch,transformers,rapidocr_onnxruntime}.py` | Small stand-ins that send the scripts' model calls to ONNX Runtime and ML Kit |
+| `app/src/main/java/com/geosleuth/engine/` | Agent loop, tools, Python host |
+| `app/src/main/java/com/geosleuth/llm/` | One adapter per provider |
+| `app/src/main/java/com/geosleuth/data/` | Cases, settings, encrypted keys, photo import |
+| `app/src/main/java/com/geosleuth/ui/` | Compose screens |
 
-## Core Rules Preserved from SKILL.md
+The model cannot mark its own answer as checked. When it hands in an answer, the app runs `board.py report` and `board.py check` and shows the result. The check looks at whether the work is backed by files; it does not prove that the place is right.
 
-1. **Tool Verification Law**: Never display a claim as verified unless it maps to a script that actually ran and a file it produced. Any claim lacking concrete disk evidence is labeled **Unverified**.
-2. **Honest Limits**: If evidence does not support a precise coordinate, the app shows the supported level (e.g. City or Area level), search coverage, and missing evidence instead of hallucinating coordinates.
-3. **EXIF as Clue, Not Gospel**: EXIF GPS data is treated as a lead to verify against sun azimuth, shadows, and OpenStreetMap geometry, never as ground truth.
-4. **Privacy & Auto-Deletion**: Photos are uploaded directly to the private backend and auto-deleted after 24 hours. No analytics are performed on photo contents.
+## Build
 
----
+You need JDK 17 or later, the Android SDK (platform 36.1) and **Python 3.10** on the `PATH`, because Chaquopy compiles the scripts with the same Python version the app contains.
 
-## Backend Deployment Guide
-
-The backend requires at least **4 GB of RAM** and includes Python 3.10+, `uv`, Chromium, and the 28 allowlisted geo-sleuth scripts.
-
-### 1. Deploying to Google Cloud Run
-
-#### Step 1: Set Google Cloud Project & Region
-```bash
-gcloud config set project YOUR_PROJECT_ID
-export REGION="us-central1"
+```
+./gradlew :app:assembleDebug
 ```
 
-#### Step 2: Build and Push Docker Image
-```bash
-gcloud builds submit --tag gcr.io/YOUR_PROJECT_ID/geo-sleuth-backend:latest .
+Tests:
+
+```
+pip install numpy==1.26.2 pillow==11.0.0 pytest && pytest app/src/test/python
+./gradlew :app:testDebugUnitTest
+./gradlew :app:connectedDebugAndroidTest   # needs a phone or emulator; loads Python, OCR, the image models and the Keystore
 ```
 
-#### Step 3: Deploy Service with 4 GB RAM
-```bash
-gcloud run deploy geo-sleuth-backend \
-  --image gcr.io/YOUR_PROJECT_ID/geo-sleuth-backend:latest \
-  --platform managed \
-  --region $REGION \
-  --memory 4Gi \
-  --cpu 2 \
-  --timeout 3600 \
-  --set-env-vars GEMINI_API_KEY="YOUR_GEMINI_API_KEY" \
-  --allow-unauthenticated
-```
-Take note of the service URL provided (e.g. `https://geo-sleuth-backend-xyz-uc.a.run.app`).
+`-Dscreenshots=<folder>` on the unit tests saves a picture of every screen.
 
----
+To update the skill, replace the files in `assets/geo-sleuth`, change the commit above and run the Python tests. `Tools.kt` depends on the wording of `board.py check`; a test guards it.
 
-### 2. Running via Docker on Any VM / Local Server
+## Privacy
 
-#### Build Image
-```bash
-docker build -f backend/Dockerfile -t geo-sleuth-backend .
-```
+- Your AI provider receives the photo without its metadata, zoomed parts of it, and everything the scripts print. If the photo contains a GPS position and time, the provider receives those as text.
+- Map, satellite, elevation and street view services (OpenStreetMap, Nominatim, Overpass, Google, Esri, Baidu, 360 and others named in the skill) receive place names and coordinates, not the photo.
+- The first image comparison downloads DINOv2 and CLIP from Hugging Face, pinned by version and checksum.
+- Google ML Kit reads text on the phone. It sends Google usage and performance statistics, not the photo or the text.
+- API keys are encrypted with a key in the Android Keystore. Photos and cases stay in the app's private storage and are left out of backups. Deleting a case deletes its files.
+- Provider terms apply. Claude Opus 5.6, the default Anthropic model, requires 30-day data retention at Anthropic.
 
-#### Run Container
-```bash
-docker run -d \
-  --name geo-sleuth \
-  -p 8000:8000 \
-  -e GEMINI_API_KEY="YOUR_GEMINI_API_KEY" \
-  --restart unless-stopped \
-  geo-sleuth-backend
-```
+Use it only for photos you took or may analyze, and never to find or harass a person.
 
-#### Verify Health Check
-```bash
-curl http://localhost:8000/health
-```
+## Limits
 
-Expected output:
-```json
-{
-  "status": "healthy",
-  "service": "geo-sleuth-backend",
-  "scripts_available_count": 28,
-  "diagnostics": {
-    "status": "ok"
-  }
-}
-```
+- Reverse image search (`revimg.py`) needs a desktop browser and is not available. The case screen can hand the photo to another app, such as Google Lens, and you can add what you find under Continue.
+- On-device OCR reads Latin, Chinese, Japanese and Korean. For other scripts the AI model reads the photo itself.
+- OpenAI-compatible servers get no web search.
+- The app runs on 64-bit devices only (ARM and x86_64).
+- Android 15 and later allow six hours of background work per day.
+- Python 3.10 no longer receives security fixes, and the OpenCV build for it does not support devices with 16 KB memory pages. Newer Python versions have no OpenCV build for Android yet.
+- History from version 1 is not shown. That version made up its results.
 
----
+## Licenses
 
-## Android Client Configuration
-
-1. In Android Studio or in the running emulator, launch **GeoSleuth**.
-2. Tap the **Backend Status Pill** in the top bar (or Settings button).
-3. Set your backend URL:
-   - For Android Emulator: `http://10.0.2.2:8000` (points to your host machine's port 8000).
-   - For Cloud Run / VM: `https://your-service-url.run.app`.
-4. Tap **Test Health & Connect**. The indicator will turn **Green ("Backend OK")** once connected.
-
----
-
-## API Reference
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/health` | Diagnostics report, Python/uv status, allowlisted tool inventory |
-| `POST` | `/jobs` | Uploads photo (multipart `photo`) & optional `hint` -> returns `{"job_id": "..."}` |
-| `GET` | `/jobs/{id}/events` | Server-Sent Events (SSE) stream for live progress |
-| `GET` | `/jobs/{id}` | Status summary, `result.json`, and `board.json` |
-| `GET` | `/jobs/{id}/files/{name}` | Serves `evidence.jpg` and verification artifacts |
-| `DELETE` | `/jobs/{id}` | Aborts running job and deletes photo and outputs |
-
----
-
-## Responsible Use & Ethics
-
-GeoSleuth is designed for ethical OSINT research, journalistic verification, humanitarian relief, and personal photo organization. Do not use for non-consensual location tracking, doxxing, or harassment.
+geo-sleuth is © 2026 Oldcircle, [MIT](app/src/main/assets/geo-sleuth/LICENSE). DINOv2 is Apache 2.0, CLIP is MIT. Map data © OpenStreetMap contributors.

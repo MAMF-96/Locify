@@ -1,13 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">GeoSleuth</string>
-    <string name="app_subtitle">OSINT Photo Geolocation Agent</string>
-    <string name="responsible_use_title">Responsible Use &amp; Ethics</string>
-    <string name="responsible_use_desc">Geo-Sleuth is engineered for investigative OSINT, journalistic verification, and personal forensics. Do not use for doxxing, harassment, or tracking individuals without consent.</string>
-    <string name="permission_checkbox">I took this photo or have permission to analyze it</string>
-    <string name="privacy_notice">Photos are uploaded to your backend, auto-deleted after 24 hours. No analytics on photo content.</string>
-    <string name="find_location">Find Location</string>
-    <string name="cancel_analysis">Cancel Analysis</string>
-    <string name="pick_photo">Pick Photo</string>
-    <string name="open_maps">Open in Maps</string>
-    <string name="share_result">Share Investigation</string>
+    <string name="app_name" translatable="false">GeoSleuth</string>
+    <string name="back">Back</string>
+    <string name="settings">Settings</string>
+    <string name="stop">Stop</string>
+    <string name="undo">Undo</string>
+
+    <string name="home_empty_title">Where was this taken?</string>
+    <string name="home_empty_text">Pick a photo. Your AI model works through the clues with the geo-sleuth tools on this phone: signs, sun angles, maps, satellite images and street view. You see each step, and how well the answer held up.</string>
+    <string name="home_setup">Add an API key before the first case. The app has no server of its own; your key talks directly to the provider you choose.</string>
+    <string name="home_setup_button">Set up model</string>
+    <string name="home_new">New case</string>
+    <string name="home_deleted">Case deleted</string>
+    <string name="home_delete">Delete case: %1$s</string>
+    <string name="home_untitled">No answer yet</string>
+    <string name="home_photo">Photo of the case</string>
+
+    <string name="status_running">Running</string>
+    <string name="status_done">Finished</string>
+    <string name="status_failed">Failed</string>
+    <string name="status_stopped">Stopped</string>
+
+    <string name="new_title">New case</string>
+    <string name="new_reading">Reading photo…</string>
+    <string name="new_hint">What you already know (optional)</string>
+    <string name="new_hint_help">A country, a date, who posted it. The model treats it as a guess to test.</string>
+    <string name="new_permission">I took this photo or I am allowed to analyze it. I will not use the result to find or harass a person.</string>
+    <string name="new_privacy_title">What leaves this phone</string>
+    <string name="new_privacy_text">%1$s receives the photo without its metadata, and everything the tools find, including GPS position and time if the photo has them. Map, satellite, elevation and street view services (OpenStreetMap, Google, Esri, Baidu, 360 and others) receive place names and coordinates, not the photo. The first image comparison downloads models from Hugging Face. Google ML Kit reads text on the phone and sends Google usage statistics, not the photo.</string>
+    <string name="new_cost">Uses %1$s. A case can take up to %2$d model calls, which your provider bills to you.</string>
+    <string name="new_start">Start investigation</string>
+    <string name="new_busy">Another case is running. Wait for it or stop it first.</string>
+    <string name="new_discard">Discard</string>
+
+    <string name="case_title">Case</string>
+    <string name="case_working">Working on it</string>
+    <string name="case_working_help">This usually takes several minutes. You can leave the app; a notification tells you when it is done.</string>
+    <string name="case_photo">The photo being located</string>
+    <string name="case_evidence">Evidence image: camera position and heading on satellite imagery, with comparison pictures</string>
+    <string name="case_enlarge">Enlarge</string>
+    <string name="case_radius">within %1$s</string>
+    <string name="case_heading">facing %1$d°</string>
+    <string name="case_time">Taken: %1$s</string>
+    <string name="case_no_point">No exact point</string>
+    <string name="case_open_map">Open in maps</string>
+    <string name="case_no_map">No maps app is installed</string>
+    <string name="case_share">Share</string>
+    <string name="case_reverse">Search this photo in another app</string>
+    <string name="case_reverse_help">Reverse image search does not run inside GeoSleuth. Google Lens or a similar app can do it; add what you find under Continue.</string>
+    <string name="check_passed">Board check passed</string>
+    <string name="check_failed">Board check found problems</string>
+    <string name="check_not_run">Not checked</string>
+    <string name="check_passed_text">The candidate board has evidence for this answer and its exclusions have files behind them. This checks the work, not the truth: compare the evidence yourself.</string>
+    <string name="check_failed_text">Treat this answer as a lead, not as a finding.</string>
+    <string name="check_details">Check output</string>
+    <string name="confidence">Confidence</string>
+    <string name="level_city">City</string>
+    <string name="level_area">Area</string>
+    <string name="level_road">Road</string>
+    <string name="level_building">Building</string>
+    <string name="level_floor">Floor</string>
+    <string name="high">High</string>
+    <string name="medium">Medium</string>
+    <string name="low">Low</string>
+    <string name="unrated">Not rated</string>
+    <string name="reasoning">Reasoning</string>
+    <string name="missing">Not settled</string>
+    <string name="log">Steps</string>
+    <string name="log_count">%1$d steps, %2$s tokens</string>
+    <string name="log_show">Show steps</string>
+    <string name="log_hide">Hide steps</string>
+    <string name="log_user_note">You added: %1$s</string>
+    <string name="continue_title">Continue this case</string>
+    <string name="continue_help">Starts again from the saved candidate board, with what you add here.</string>
+    <string name="continue_note">New information (optional)</string>
+    <string name="continue_button">Continue</string>
+    <string name="share_position">Position: %1$s (WGS84)</string>
+
+    <string name="settings_provider">AI provider</string>
+    <string name="settings_key">API key</string>
+    <string name="settings_key_saved">A key is saved, encrypted by this phone\'s Keystore. Enter a new one to replace it.</string>
+    <string name="settings_key_get">Get a key</string>
+    <string name="settings_key_remove">Remove key</string>
+    <string name="settings_key_show">Show key</string>
+    <string name="settings_model">Model</string>
+    <string name="settings_model_help">It must read images and call tools.</string>
+    <string name="settings_endpoint">Server address</string>
+    <string name="settings_endpoint_help">For example https://my-server.example/v1. Changing it removes the saved key.</string>
+    <string name="settings_endpoint_bad">This is not a web address.</string>
+    <string name="settings_endpoint_http">Only https is allowed, because your photo and key would travel readable. http works for a server on this phone.</string>
+    <string name="settings_steps">Model calls per case: at most %1$d</string>
+    <string name="settings_save">Save and test</string>
+    <string name="settings_testing">Testing…</string>
+    <string name="settings_ok">The provider accepts the key. %1$d models available.</string>
+    <string name="settings_model_unknown">The key works, but the provider does not list “%1$s”. Pick one of its models.</string>
+    <string name="settings_choose">Choose a model</string>
+    <string name="settings_about">GeoSleuth runs the geo-sleuth skill by Oldcircle (MIT license). Image comparison uses DINOv2 (Apache 2.0) and CLIP (MIT). Map data © OpenStreetMap contributors.</string>
+
+    <string name="notification_running">Investigating a photo</string>
+    <string name="notification_starting">Starting</string>
+    <string name="notification_done">Case finished</string>
+    <string name="notification_failed">Case stopped with an error</string>
+    <string name="channel_progress">Running case</string>
+    <string name="channel_done">Finished cases</string>
+
+    <string name="error_no_key">There is no usable API key. Enter it again in Settings.</string>
+    <string name="error_files">Files could not be read or written: %1$s</string>
+    <string name="error_internal">Something in the app failed: %1$s</string>
+    <string name="error_background">Android does not allow more background work today: %1$s</string>
+    <string name="error_import">The photo could not be read.</string>
 </resources>

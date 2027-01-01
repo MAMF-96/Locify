@@ -1,8 +1,6 @@
 {
   "name": "GeoSleuth",
-  "description": "Perform OSINT photo geolocation using your personal Gemini API key with this secure, investigative analysis tool.",
+  "description": "Runs the open-source geo-sleuth photo geolocation skill on an Android phone, with your own AI model key.",
   "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "majorCapabilities": []
 }
