@@ -1,0 +1,42 @@
+{
+  "status": "healthy",
+  "python_version": "3.11.2",
+  "python_ok": true,
+  "uv_available": false,
+  "curl_available": true,
+  "chromium_available": false,
+  "tesseract_available": false,
+  "gemini_api_key_configured": true,
+  "checks": [
+    {
+      "name": "Python 3.10+",
+      "passed": true,
+      "detail": "3.11.2"
+    },
+    {
+      "name": "uv",
+      "passed": false,
+      "detail": "Missing (optional/fallback available)"
+    },
+    {
+      "name": "curl",
+      "passed": true,
+      "detail": "Installed"
+    },
+    {
+      "name": "chromium",
+      "passed": false,
+      "detail": "Missing (optional/fallback available)"
+    },
+    {
+      "name": "tesseract",
+      "passed": false,
+      "detail": "Missing (optional/fallback available)"
+    },
+    {
+      "name": "Pillow",
+      "passed": false,
+      "detail": "Missing"
+    }
+  ]
+}

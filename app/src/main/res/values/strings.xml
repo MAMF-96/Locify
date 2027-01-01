@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">GeoSleuth</string>
+    <string name="app_subtitle">OSINT Photo Geolocation Agent</string>
+    <string name="responsible_use_title">Responsible Use &amp; Ethics</string>
+    <string name="responsible_use_desc">Geo-Sleuth is engineered for investigative OSINT, journalistic verification, and personal forensics. Do not use for doxxing, harassment, or tracking individuals without consent.</string>
+    <string name="permission_checkbox">I took this photo or have permission to analyze it</string>
+    <string name="privacy_notice">Photos are uploaded to your backend, auto-deleted after 24 hours. No analytics on photo content.</string>
+    <string name="find_location">Find Location</string>
+    <string name="cancel_analysis">Cancel Analysis</string>
+    <string name="pick_photo">Pick Photo</string>
+    <string name="open_maps">Open in Maps</string>
+    <string name="share_result">Share Investigation</string>
+</resources>

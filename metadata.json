@@ -1,0 +1,8 @@
+{
+  "name": "GeoSleuth",
+  "description": "Perform OSINT photo geolocation using your personal Gemini API key with this secure, investigative analysis tool.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

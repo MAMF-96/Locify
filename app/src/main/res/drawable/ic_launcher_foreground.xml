@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer Reticle Ring -->
+    <path
+        android:strokeColor="#3380D8FF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M 54,26 A 28,28 0 1,1 53.9,26 Z" />
+    
+    <!-- Target Ticks -->
+    <path
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M 54,18 L 54,26 M 54,82 L 54,90 M 18,54 L 26,54 M 82,54 L 90,54" />
+
+    <!-- Corner Target brackets -->
+    <path
+        android:strokeColor="#5580D8FF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 32,38 L 32,32 L 38,32 M 76,38 L 76,32 L 70,32 M 32,70 L 32,76 L 38,76 M 76,70 L 76,76 L 70,76" />
+
+    <!-- Compass / Globe Latitude & Longitude arcs -->
+    <path
+        android:strokeColor="#22FFFFFF"
+        android:strokeWidth="1"
+        android:pathData="M 34,54 C 34,42 74,42 74,54 C 74,66 34,66 34,54 Z" />
+    <path
+        android:strokeColor="#22FFFFFF"
+        android:strokeWidth="1"
+        android:pathData="M 54,34 C 44,34 44,74 54,74 C 64,74 64,34 54,34 Z" />
+
+    <!-- Geo Pin Body -->
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M 54,32 C 46.27,32 40,38.27 40,46 C 40,55.5 52,69.5 53.18,70.87 C 53.6,71.36 54.4,71.36 54.82,70.87 C 56,69.5 68,55.5 68,46 C 68,38.27 61.73,32 54,32 Z" />
+
+    <!-- Geo Pin Center Core Lens -->
+    <path
+        android:fillColor="#0D1926"
+        android:pathData="M 54,46 m -5.5,0 a 5.5,5.5 0 1,0 11,0 a 5.5,5.5 0 1,0 -11,0" />
+
+    <!-- Sleuth Lens Crosshair Amber Center -->
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M 54,46 m -2.5,0 a 2.5,2.5 0 1,0 5,0 a 2.5,2.5 0 1,0 -5,0" />
+</vector>
