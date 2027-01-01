@@ -7,6 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.geosleuth.data.Case
 import com.geosleuth.data.PhotoImport
 import com.geosleuth.data.Status
+import com.geosleuth.data.UpdateState
+import com.geosleuth.data.Updater
+import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -28,6 +31,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
   private var importing: Job? = null
   val screen = MutableStateFlow<Screen>(Screen.Home)
   val draft = MutableStateFlow<Draft?>(null)
+  private val updater = Updater(File(application.cacheDir, "update"), application.packageManager.getPackageInfo(application.packageName, 0).versionName.orEmpty())
+  val version get() = updater.current
+  val update = MutableStateFlow<UpdateState>(UpdateState.Idle)
+
+  init {
+    checkForUpdate(quiet = true)
+  }
+
+  /** [quiet]: a failure is not shown, because nobody asked for the check. */
+  fun checkForUpdate(quiet: Boolean = false) {
+    update.value = UpdateState.Checking
+    viewModelScope.launch {
+      update.value = try {
+        updater.check()?.let { UpdateState.Available(it) } ?: UpdateState.Current
+      } catch (e: IOException) {
+        if (quiet) UpdateState.Idle else UpdateState.Failed(e.message.orEmpty())
+      }
+    }
+  }
+
+  fun downloadUpdate(available: UpdateState.Available) {
+    update.value = UpdateState.Downloading(0)
+    viewModelScope.launch {
+      update.value = try {
+        UpdateState.Ready(updater.download(available.release) { update.value = UpdateState.Downloading(it) }, available.release)
+      } catch (e: IOException) {
+        UpdateState.Failed(e.message.orEmpty())
+      }
+    }
+  }
 
   fun back() {
     screen.value = when (screen.value) {

@@ -117,7 +117,7 @@ class ScreensTest {
 
   @Test fun settings() {
     val settings = Settings(compose.activity, PlainVault)
-    show("settings") { SettingsScreen(settings, prefs) {} }
+    show("settings") { SettingsScreen(settings, prefs, onBack = {}) }
     compose.onNodeWithText("Save and test").performScrollTo().assertIsEnabled()
   }
 }

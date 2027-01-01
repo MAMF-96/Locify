@@ -1,0 +1,36 @@
+# An older release must update itself to the newest one through its own screens.
+name: Update test
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: Tag of the older release
+        required: true
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FROM: ${{ inputs.from }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh release download "$FROM" -p '*.apk' -O old.apk
+          echo "NEW=$(gh release view --json tagName -q .tagName | tr -d v)" >> "$GITHUB_ENV"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          disable-animations: true
+          script: python3 .github/e2e/e2e.py update old.apk "$NEW"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: update-test
+          path: e2e-output

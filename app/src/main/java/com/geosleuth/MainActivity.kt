@@ -27,6 +27,8 @@ import com.geosleuth.ui.GeoSleuthTheme
 import com.geosleuth.ui.HomeScreen
 import com.geosleuth.ui.NewCaseScreen
 import com.geosleuth.ui.SettingsScreen
+import com.geosleuth.ui.UpdateNotice
+import com.geosleuth.ui.UpdateSection
 import com.geosleuth.ui.coordinates
 import java.io.File
 import java.util.Locale
@@ -64,6 +66,7 @@ class MainActivity : ComponentActivity() {
     val cases by app.cases.cases.collectAsStateWithLifecycle()
     val preferences by app.settings.preferences.collectAsStateWithLifecycle()
     val draft by model.draft.collectAsStateWithLifecycle()
+    val update by model.update.collectAsStateWithLifecycle()
     val running = cases.any { it.status == Status.RUNNING }
     BackHandler(screen != Screen.Home) { model.back() }
 
@@ -74,6 +77,7 @@ class MainActivity : ComponentActivity() {
         onOpen = { model.screen.value = Screen.Case(it.id) },
         onDelete = { app.cases.delete(it.id) },
         onSettings = { model.screen.value = Screen.Settings },
+        update = { UpdateNotice(update, running, model::downloadUpdate, ::install) },
       )
       Screen.New -> NewCaseScreen(
         draft, preferences, running, { File(app.cases.dir(it), PhotoImport.PREVIEW) },
@@ -95,8 +99,16 @@ class MainActivity : ComponentActivity() {
           onReverseSearch = { send(File(app.cases.dir(case.id), PhotoImport.PREVIEW), null) },
         )
       }
-      Screen.Settings -> SettingsScreen(app.settings, preferences, onBack = model::back)
+      Screen.Settings -> SettingsScreen(app.settings, preferences, onBack = model::back) {
+        UpdateSection(model.version, update, running, { model.checkForUpdate() }, model::downloadUpdate, ::install)
+      }
     }
+  }
+
+  /** Android asks the user first, and refuses a file that is not signed with this app's key. */
+  private fun install(apk: File) {
+    val uri = FileProvider.getUriForFile(this, "$packageName.files", apk)
+    startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
   }
 
   private fun openMap(a: Answer) {

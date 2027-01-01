@@ -39,6 +39,10 @@ jobs:
   device: # Python, OpenCV, OCR, the image models and the Keystore only really load on Android
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env: # a throwaway key; real releases are signed in release.yml
+      KEYSTORE_PATH: ${{ github.workspace }}/ci.jks
+      STORE_PASSWORD: ci-only
+      KEY_PASSWORD: ci-only
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,6 +53,10 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - run: pip install pillow==11.0.0
+      - run: |
+          keytool -genkeypair -keystore ci.jks -alias upload -keyalg RSA -validity 2 -storepass ci-only -keypass ci-only -dname CN=ci
+          ./gradlew :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Let the emulator use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -59,9 +67,14 @@ jobs:
           api-level: 34
           arch: x86_64
           disable-animations: true
-          script: ./gradlew :app:connectedDebugAndroidTest
-      - if: failure()
+          script: |
+            ./gradlew :app:connectedDebugAndroidTest
+            adb uninstall com.aistudio.applet.wvyota || true
+            python .github/e2e/e2e.py case app/build/outputs/apk/release/app-release.apk
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: device-test-report
-          path: app/build/reports/androidTests
+          path: |
+            app/build/reports/androidTests
+            e2e-output

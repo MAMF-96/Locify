@@ -58,7 +58,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun SettingsScreen(settings: Settings, preferences: Preferences, onBack: () -> Unit) = Page(stringResource(R.string.settings), onBack) { padding ->
+fun SettingsScreen(settings: Settings, preferences: Preferences, onBack: () -> Unit, update: @Composable () -> Unit = {}) = Page(stringResource(R.string.settings), onBack) { padding ->
   Column(
     Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
     Arrangement.spacedBy(20.dp),
@@ -81,6 +81,7 @@ fun SettingsScreen(settings: Settings, preferences: Preferences, onBack: () -> U
       Slider(steps, { steps = it }, Modifier.semantics { contentDescription = label }, valueRange = 20f..200f, steps = 17,
         onValueChangeFinished = { settings.setMaxSteps(steps.roundToInt()) })
     }
+    update()
     Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
   }
 }

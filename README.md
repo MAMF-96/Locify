@@ -4,6 +4,12 @@ An Android app that runs the [geo-sleuth](https://github.com/Oldcircle/geo-sleut
 
 There is no GeoSleuth server and no account. You bring an API key for Anthropic, Google Gemini, OpenAI, or any OpenAI-compatible server.
 
+## Install and update
+
+Download the APK from the [releases page](https://github.com/MAMF-96/Locify/releases/latest). The app looks there for a newer version each time it starts, and under Settings > App updates. It checks the download against GitHub's checksum, and Android installs it only after you agree and only if it is signed with the same key.
+
+A build from another source (AI Studio, a debug build) has another key. Uninstall it first; this deletes its data.
+
 ## How it works
 
 ```
@@ -46,6 +52,10 @@ pip install numpy==1.26.2 pillow==11.0.0 pytest && pytest app/src/test/python
 
 `-Dscreenshots=<folder>` on the unit tests saves a picture of every screen.
 
+CI also drives the release build on an emulator through a whole case with a scripted model (`.github/e2e/e2e.py`).
+
+To publish a version, raise `versionCode` and `versionName` in `app/build.gradle.kts` and run the Release workflow. It needs the repository secrets `KEYSTORE_BASE64`, `STORE_PASSWORD` and `KEY_PASSWORD`. Losing the signing key means that no installed app can be updated again.
+
 To update the skill, replace the files in `assets/geo-sleuth`, change the commit above and run the Python tests. `Tools.kt` depends on the wording of `board.py check`; a test guards it.
 
 ## Privacy
@@ -54,6 +64,7 @@ To update the skill, replace the files in `assets/geo-sleuth`, change the commit
 - Map, satellite, elevation and street view services (OpenStreetMap, Nominatim, Overpass, Google, Esri, Baidu, 360 and others named in the skill) receive place names and coordinates, not the photo.
 - The first image comparison downloads DINOv2 and CLIP from Hugging Face, pinned by version and checksum.
 - Google ML Kit reads text on the phone. It sends Google usage and performance statistics, not the photo or the text.
+- GitHub sees a request for the newest version when the app starts.
 - API keys are encrypted with a key in the Android Keystore. Photos and cases stay in the app's private storage and are left out of backups. Deleting a case deletes its files.
 - Provider terms apply. Claude Opus 5.6, the default Anthropic model, requires 30-day data retention at Anthropic.
 

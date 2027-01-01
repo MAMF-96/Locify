@@ -60,6 +60,7 @@ import java.io.File
 fun HomeScreen(
   cases: List<Case>, ready: Boolean, preview: (Case) -> File,
   onNew: () -> Unit, onOpen: (Case) -> Unit, onDelete: (Case) -> Unit, onSettings: () -> Unit,
+  update: @Composable () -> Unit = {},
 ) {
   val snackbar = remember { SnackbarHostState() }
   var deleting by remember { mutableStateOf<Case?>(null) }
@@ -85,6 +86,7 @@ fun HomeScreen(
     },
   ) { padding ->
     LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp)) {
+      item { update() }
       if (!ready) item {
         Notice(stringResource(R.string.home_setup), MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, Icons.Filled.Info) {
           Button(onSettings, Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.home_setup_button)) }

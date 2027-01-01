@@ -97,6 +97,19 @@
     <string name="settings_choose">Choose a model</string>
     <string name="settings_about">GeoSleuth runs the geo-sleuth skill by Oldcircle (MIT license). Image comparison uses DINOv2 (Apache 2.0) and CLIP (MIT). Map data © OpenStreetMap contributors.</string>
 
+    <string name="update_title">App updates</string>
+    <string name="update_version">Version %1$s</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_current">This is the newest version.</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_text">%1$s from the GitHub releases page. Android asks you before it installs.</string>
+    <string name="update_busy">A case is running. Installing closes the app, so wait for it or stop it first.</string>
+    <string name="update_download">Download</string>
+    <string name="update_downloading">Downloading update: %1$d%%</string>
+    <string name="update_install">Install</string>
+    <string name="update_failed">Update failed: %1$s</string>
+
     <string name="notification_running">Investigating a photo</string>
     <string name="notification_starting">Starting</string>
     <string name="notification_done">Case finished</string>
