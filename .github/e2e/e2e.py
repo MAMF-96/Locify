@@ -48,8 +48,8 @@ def wait(pattern, seconds=60, scroll=False):
         box = find(pattern)
         if box and box[3] > box[1]:
             return (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
-        if scroll:
-            adb("shell", "input", "swipe", "500", "1300", "500", "800", "300")
+        if scroll:  # the emulator screen is 320x640
+            adb("shell", "input", "swipe", "160", "450", "160", "250", "300")
         time.sleep(1)
     shot("failure")
     raise SystemExit(f"never saw {pattern!r}; on screen: {[n.get('text') for n in nodes() if n.get('text')]}\n"

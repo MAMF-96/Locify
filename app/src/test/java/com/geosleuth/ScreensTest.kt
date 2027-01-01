@@ -94,6 +94,7 @@ class ScreensTest {
   @Test fun deletingCanBeUndone() {
     var deleted: Case? = null
     show("home") { HomeScreen(listOf(case, case.copy(id = "2", status = Status.FAILED, answer = null)), true, { File(".") }, {}, {}, { deleted = it }, {}) }
+    compose.onNodeWithContentDescription("New case").assertIsDisplayed()
     compose.onNodeWithContentDescription("Delete case: ${answer.conclusion}").performClick()
     compose.onNodeWithText(answer.conclusion).assertDoesNotExist()
     compose.onNodeWithText("Undo").performClick()
@@ -103,7 +104,7 @@ class ScreensTest {
 
   @Test fun firstStart() {
     show("home_empty") { HomeScreen(emptyList(), false, { File(".") }, {}, {}, {}, {}) }
-    compose.onNodeWithText("New case").assertDoesNotExist()
+    compose.onNodeWithContentDescription("New case").assertDoesNotExist()
     compose.onNodeWithText("Set up model").assertIsDisplayed()
   }
 

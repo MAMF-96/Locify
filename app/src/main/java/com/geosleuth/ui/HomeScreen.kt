@@ -82,7 +82,8 @@ fun HomeScreen(
     },
     snackbarHost = { SnackbarHost(snackbar) },
     floatingActionButton = {
-      if (ready) ExtendedFloatingActionButton({ Text(stringResource(R.string.home_new)) }, { Icon(Icons.Filled.Add, null) }, onNew)
+      // Material hides this text from screen readers, so the icon carries the label
+      if (ready) ExtendedFloatingActionButton({ Text(stringResource(R.string.home_new)) }, { Icon(Icons.Filled.Add, stringResource(R.string.home_new)) }, onNew)
     },
   ) { padding ->
     LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp)) {
