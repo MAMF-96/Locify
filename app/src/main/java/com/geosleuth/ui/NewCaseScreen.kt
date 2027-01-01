@@ -18,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,7 +43,7 @@ import java.io.File
 @Composable
 fun NewCaseScreen(
   draft: Draft?, preferences: Preferences, busy: Boolean, preview: (String) -> File,
-  onBack: () -> Unit, onSettings: () -> Unit, onStart: (String) -> Unit,
+  onBack: () -> Unit, onSettings: () -> Unit, onStart: (String, Boolean) -> Unit,
 ) = Page(stringResource(R.string.new_title), onBack) { padding ->
   var hint by rememberSaveable { mutableStateOf("") }
   var allowed by rememberSaveable { mutableStateOf(false) }
@@ -76,7 +77,8 @@ fun NewCaseScreen(
     }
     if (busy) Text(stringResource(R.string.new_busy), color = MaterialTheme.colorScheme.error)
     if (preferences.ready) {
-      Button({ onStart(hint) }, Modifier.fillMaxWidth(), enabled = allowed && !busy) { Text(stringResource(R.string.new_start)) }
+      Button({ onStart(hint, true) }, Modifier.fillMaxWidth(), enabled = allowed && !busy) { Text(stringResource(R.string.new_quick)) }
+      OutlinedButton({ onStart(hint, false) }, Modifier.fillMaxWidth(), enabled = allowed && !busy) { Text(stringResource(R.string.new_start)) }
     } else {
       Button(onSettings, Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_setup_button)) }
     }

@@ -84,6 +84,12 @@ class ScreensTest {
     compose.onNodeWithText("Open in maps").assertDoesNotExist()
   }
 
+  @Test fun aQuickAnswerSaysThatItIsNotChecked() {
+    show("quick", caseScreen(case.copy(quick = true, answer = answer.copy(check = Check.NOT_RUN))))
+    compose.onNodeWithText("Quick answer, not checked").assertIsDisplayed()
+    compose.onNodeWithText("Board check", substring = true).assertDoesNotExist()
+  }
+
   @Test fun aRunningCaseCanBeStopped() {
     var stopped = false
     show("running", caseScreen(case.copy(status = Status.RUNNING, answer = null), onStop = { stopped = true }))
@@ -109,10 +115,14 @@ class ScreensTest {
   }
 
   @Test @Config(fontScale = 2f) fun startNeedsPermissionEvenWithLargeText() {
-    show("new_large_text") { NewCaseScreen(Draft("1", "photo.jpg"), prefs, false, { File(".") }, {}, {}, {}) }
-    compose.onNodeWithText("Start investigation").performScrollTo().assertIsNotEnabled()
+    var started: Boolean? = null
+    show("new_large_text") { NewCaseScreen(Draft("1", "photo.jpg"), prefs, false, { File(".") }, {}, {}, { _, quick -> started = quick }) }
+    compose.onNodeWithText("Quick answer").performScrollTo().assertIsNotEnabled()
+    compose.onNodeWithText("Full investigation").performScrollTo().assertIsNotEnabled()
     compose.onNodeWithText("I took this photo", substring = true).performScrollTo().performClick()
-    compose.onNodeWithText("Start investigation").performScrollTo().assertIsEnabled()
+    compose.onNodeWithText("Full investigation").performScrollTo().assertIsEnabled()
+    compose.onNodeWithText("Quick answer").performScrollTo().performClick()
+    assertEquals(true, started)
     picture("new_large_text_end")
   }
 

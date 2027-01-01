@@ -89,16 +89,22 @@ class InvestigationService : Service() {
       store.update(id) { it.copy(steps = it.steps + step) }
       notify(PROGRESS_ID, progress(id, step.title.take(120)))
     }
-    store.save(case.copy(status = Status.RUNNING, error = null, model = config.model))
+    // Continuing a quick answer means checking it with the full investigation
+    val quick = case.quick && case.answer == null
+    store.save(case.copy(status = Status.RUNNING, error = null, model = config.model, quick = quick))
     try {
       if (config.key.isEmpty() && config.provider != Provider.CUSTOM) throw LlmException(getString(R.string.error_no_key))
       if (note.isNotBlank()) log(Step(StepKind.NOTE, getString(R.string.log_user_note, note)))
       // Starting Python unpacks the skill, which the system prompt is read from
       val photo = app.host.view(File(dir, case.photo), 1568)
-      val tools = Tools(app.host, dir)
-      val llm = Llm.create(config, Agent.systemPrompt(app.host.skillDir, config.provider != Provider.CUSTOM), tools.specs)
-      val answer = Agent(llm, tools, app.settings.preferences.value.maxSteps, ::log) { n -> store.update(id) { it.copy(tokens = it.tokens + n) } }
-        .investigate(Agent.firstMessage(case, continued, note), photo.jpeg)
+      val tools = Tools(app.host, dir, quick)
+      val system = if (quick) Agent.QUICK_PROMPT else Agent.systemPrompt(app.host.skillDir, config.provider != Provider.CUSTOM)
+      val llm = Llm.create(config, system, tools.specs)
+      llm.onWait = { log(Step(StepKind.NOTE, it)) }
+      val first = Agent.firstMessage(case, continued, note) +
+        if (quick) "Metadata read by exif.py:\n${app.host.run("exif.py", listOf(case.photo), dir).output}" else ""
+      val answer = Agent(llm, tools, if (quick) Agent.QUICK_STEPS else app.settings.preferences.value.maxSteps, ::log) { n -> store.update(id) { it.copy(tokens = it.tokens + n) } }
+        .investigate(first, photo.jpeg)
       store.update(id) { it.copy(status = Status.DONE, answer = answer) }
       notify(DONE_ID, done(id, getString(R.string.notification_done), answer.conclusion))
     } catch (e: CancellationException) {

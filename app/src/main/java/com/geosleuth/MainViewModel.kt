@@ -90,9 +90,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
   }
 
-  fun create(hint: String): Case? {
+  fun create(hint: String, quick: Boolean): Case? {
     val d = draft.value ?: return null
-    val case = Case(d.id, System.currentTimeMillis(), d.photo ?: return null, hint.trim(), app.settings.preferences.value.model, Status.RUNNING)
+    val case = Case(d.id, System.currentTimeMillis(), d.photo ?: return null, hint.trim(), app.settings.preferences.value.model, Status.RUNNING, quick = quick)
     app.cases.save(case)
     draft.value = null
     screen.value = Screen.Case(case.id)

@@ -49,7 +49,7 @@ def wait(pattern, seconds=60, scroll=False):
         if box and box[3] > box[1]:
             return (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
         if scroll:  # the emulator screen is 320x640
-            adb("shell", "input", "swipe", "160", "450", "160", "250", "300")
+            adb("shell", "input", "swipe", "160", *(("250", "160", "450") if scroll == "up" else ("450", "160", "250")), "300")
         time.sleep(1)
     shot("failure")
     raise SystemExit(f"never saw {pattern!r}; on screen: {[n.get('text') for n in nodes() if n.get('text')]}\n"
@@ -92,6 +92,10 @@ SCRIPT = [
     (FINISH, None),
 ]
 
+QUICK = "Quick estimate: Paris"
+QUICK_SCRIPT = [("view_image", {"path": "photo.jpg", "box": [100, 280, 1000, 520]}),
+                ("finish", {"conclusion": QUICK, "lat": 48.86, "lon": 2.3, "radius_m": 5000, "reasoning": "Scripted.", "missing": "All of it."})]
+
 
 class Model(http.server.BaseHTTPRequestHandler):
     step = 0
@@ -110,10 +114,17 @@ class Model(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         outputs = [m["content"] for m in request["messages"] if m["role"] == "tool"]
+        if not any(t["function"]["name"] == "run_script" for t in request["tools"]):
+            assert "48.85" in json.dumps(request["messages"]), "the GPS position is missing from the quick request"
+            (name, args) = QUICK_SCRIPT[min(len(outputs), 1)]
+            return self.call(name, args, len(outputs))
         Model.log = outputs
         (name, args) = SCRIPT[min(len(outputs), len(SCRIPT) - 1)][0]
-        call = {"id": f"c{len(outputs)}", "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}
-        self.reply({"choices": [{"finish_reason": "tool_calls", "message": {"role": "assistant", "content": f"Step {len(outputs) + 1}", "tool_calls": [call]}}],
+        self.call(name, args, len(outputs))
+
+    def call(self, name, args, n):
+        call = {"id": f"c{n}", "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}
+        self.reply({"choices": [{"finish_reason": "tool_calls", "message": {"role": "assistant", "content": f"Step {n + 1}", "tool_calls": [call]}}],
                     "usage": {"total_tokens": 1000}})
 
     def log_message(self, *a):
@@ -159,12 +170,18 @@ def case(apk):
     wait("already know", 120)  # first start of Python
     shot("3-new")
     tap("I took this photo", scroll=True)
-    tap("^Start investigation$", scroll=True)
+    tap("^Quick answer$", scroll=True)
+    begin = time.time()
     tap("(?i)^allow$", 20)
-    shot("4-running")
-    wait(re.escape(CONCLUSION), 400)
-    shot("5-answer")
-    wait("^Board check", 20)
+    wait(re.escape(QUICK), 120)
+    print(f"quick answer after {time.time() - begin:.0f} s")
+    shot("4-quick")
+    wait("not checked", 20, scroll=True)
+    tap("^Full investigation$", scroll=True)
+    shot("5-running")
+    wait(re.escape(CONCLUSION), 400, scroll="up")
+    shot("6-answer")
+    wait("^Board check", 20, scroll=True)
     bad = [(want, got[:3000]) for (_, want), got in zip(SCRIPT, Model.log) if want and want not in got]
     (OUT / "tool-output.txt").write_text("\n\n=====\n".join(Model.log))
     for want, got in bad:

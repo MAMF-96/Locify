@@ -47,6 +47,7 @@ data class Case(
   val answer: Answer? = null,
   val error: String? = null,
   val tokens: Long = 0,
+  val quick: Boolean = false,
 )
 
 /**
@@ -104,7 +105,7 @@ class CaseStore(private val root: File) {
 
 private fun Case.toJson() = json(
   "id" to id, "created" to created, "photo" to photo, "hint" to hint, "model" to model, "status" to status.name,
-  "tokens" to tokens, "error" to error,
+  "tokens" to tokens, "error" to error, "quick" to quick,
   "steps" to JSONArray(steps.map { json("kind" to it.kind.name, "title" to it.title, "detail" to it.detail, "image" to it.image) }),
   "answer" to answer?.let {
     json("conclusion" to it.conclusion, "lat" to it.lat, "lon" to it.lon, "radius_m" to it.radiusM, "heading_deg" to it.headingDeg,
@@ -115,7 +116,7 @@ private fun Case.toJson() = json(
 
 private fun JSONObject.toCase() = Case(
   id = getString("id"), created = getLong("created"), photo = getString("photo"), hint = getString("hint"), model = getString("model"),
-  status = Status.valueOf(getString("status")), tokens = optLong("tokens"), error = text("error"),
+  status = Status.valueOf(getString("status")), tokens = optLong("tokens"), error = text("error"), quick = optBoolean("quick"),
   steps = getJSONArray("steps").objects().map {
     Step(StepKind.valueOf(it.getString("kind")), it.getString("title"), it.getString("detail"), it.text("image"))
   },

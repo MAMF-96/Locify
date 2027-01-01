@@ -83,9 +83,9 @@ class MainActivity : ComponentActivity() {
         draft, preferences, running, { File(app.cases.dir(it), PhotoImport.PREVIEW) },
         onBack = model::back,
         onSettings = { model.screen.value = Screen.Settings },
-        onStart = { hint ->
+        onStart = { hint, quick ->
           if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-          model.create(hint)?.let { InvestigationService.start(this, it) }
+          model.create(hint, quick)?.let { InvestigationService.start(this, it) }
         },
       )
       is Screen.Case -> cases.firstOrNull { it.id == s.id }?.let { case ->

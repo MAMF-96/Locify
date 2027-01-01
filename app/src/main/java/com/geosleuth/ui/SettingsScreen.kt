@@ -78,7 +78,7 @@ fun SettingsScreen(settings: Settings, preferences: Preferences, onBack: () -> U
     var steps by remember { mutableFloatStateOf(preferences.maxSteps.toFloat()) }
     Section(stringResource(R.string.settings_steps, steps.roundToInt())) {
       val label = stringResource(R.string.settings_steps, steps.roundToInt())
-      Slider(steps, { steps = it }, Modifier.semantics { contentDescription = label }, valueRange = 20f..200f, steps = 17,
+      Slider(steps, { steps = it }, Modifier.semantics { contentDescription = label }, valueRange = 10f..200f, steps = 18,
         onValueChangeFinished = { settings.setMaxSteps(steps.roundToInt()) })
     }
     update()

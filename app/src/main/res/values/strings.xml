@@ -28,17 +28,24 @@
     <string name="new_permission">I took this photo or I am allowed to analyze it. I will not use the result to find or harass a person.</string>
     <string name="new_privacy_title">What leaves this phone</string>
     <string name="new_privacy_text">%1$s receives the photo without its metadata, and everything the tools find, including GPS position and time if the photo has them. Map, satellite, elevation and street view services (OpenStreetMap, Google, Esri, Baidu, 360 and others) receive place names and coordinates, not the photo. The first image comparison downloads models from Hugging Face. Google ML Kit reads text on the phone and sends Google usage statistics, not the photo.</string>
-    <string name="new_cost">Uses %1$s. A case can take up to %2$d model calls, which your provider bills to you.</string>
-    <string name="new_start">Start investigation</string>
+    <string name="new_cost">Uses %1$s. A quick answer looks only at the photo and takes about 2 to 4 model calls. A full investigation checks maps, satellite images and street view and can take more than %2$d. Your provider bills them to you; a free key may not allow that many in a day.</string>
+    <string name="new_quick">Quick answer</string>
+    <string name="new_start">Full investigation</string>
     <string name="new_busy">Another case is running. Wait for it or stop it first.</string>
     <string name="new_discard">Discard</string>
 
     <string name="case_title">Case</string>
     <string name="case_working">Working on it</string>
     <string name="case_working_help">This usually takes several minutes. You can leave the app; a notification tells you when it is done.</string>
+    <string name="case_working_quick">A quick answer needs only a few replies from the model. You can leave the app; a notification tells you when it is done.</string>
     <string name="case_photo">The photo being located</string>
     <string name="case_evidence">Evidence image: camera position and heading on satellite imagery, with comparison pictures</string>
     <string name="case_enlarge">Enlarge</string>
+    <string name="quick_title">Quick answer, not checked</string>
+    <string name="quick_text">The AI model estimated this from the photo alone. Nothing was compared with maps, satellite images or street view.</string>
+    <string name="check_quick_title">Check this answer</string>
+    <string name="check_quick_help">The full investigation tests it with the geo-sleuth tools. It takes several minutes and many model calls.</string>
+    <string name="retry_quick_help">Tries the quick answer again, with what you add here.</string>
     <string name="case_radius">within %1$s</string>
     <string name="case_heading">facing %1$d°</string>
     <string name="case_time">Taken: %1$s</string>

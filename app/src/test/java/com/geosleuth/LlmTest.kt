@@ -112,6 +112,19 @@ class LlmTest {
     assertEquals(3, server.requestCount)
   }
 
+  @Test fun aUsedUpDayIsReportedAtOnceAndOtherWaitsAreAnnounced() = runBlocking {
+    repeat(2) { server.enqueue(MockResponse().setResponseCode(429).setBody("""{"error":{"message":"limit: 20 requests per day"}}""")) }
+    val gemini = llm(Provider.GEMINI).apply { addUser("hi") }
+    val e = assertThrows(LlmException::class.java) { runBlocking { gemini.next() } }
+    assertTrue("another model" in e.message!! && "20 requests per day" in e.message!!)
+    assertEquals(2, server.requestCount) // with and without search, no retries
+    server.enqueue(MockResponse().setResponseCode(429))
+    server.enqueue(MockResponse().setBody("""{"data":[]}"""))
+    val waits = mutableListOf<String>()
+    llm(Provider.OPENAI).apply { onWait = waits::add }.models()
+    assertTrue("Trying again" in waits.single())
+  }
+
   @Test fun customServerPutsImagesAfterAllToolResults() {
     val sent = roundTrip(llm(Provider.CUSTOM),
       """{"choices":[{"finish_reason":"tool_calls","message":{"role":"assistant","content":null,"tool_calls":[{"id":"c1","type":"function","function":{"name":"look","arguments":"{\"x\":\"7\"}"}}]}}]}""",

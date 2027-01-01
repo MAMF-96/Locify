@@ -89,15 +89,16 @@ fun CaseScreen(
     item { Picture(File(dir, PhotoImport.PREVIEW), stringResource(R.string.case_photo), if (case.answer == null) 300 else 180) { enlarged = PhotoImport.PREVIEW } }
     if (running) item { Working(case, onStop) }
     case.error?.let { item { Notice(it, MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer, Icons.Filled.Warning, statusText(case.status)) } }
-    if (case.status == Status.STOPPED) item { Notice(stringResource(R.string.continue_help), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface, Icons.Filled.Info, statusText(case.status)) }
-    case.answer?.takeIf { !running }?.let { a -> answer(a, dir, { enlarged = it }, { onMap(a) }, { onShare(a) }) }
+    if (case.status == Status.STOPPED) item { Notice(stringResource(if (case.quick) R.string.retry_quick_help else R.string.continue_help), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface, Icons.Filled.Info, statusText(case.status)) }
+    case.answer?.takeIf { !running }?.let { a -> answer(a, dir, { enlarged = it }, { onMap(a) }, { onShare(a) }, case.quick) }
     if (!running) {
       item {
-        Section(stringResource(R.string.continue_title)) {
+        val checkQuick = case.quick && case.answer != null
+        Section(stringResource(if (checkQuick) R.string.check_quick_title else R.string.continue_title)) {
           var note by rememberSaveable { mutableStateOf("") }
-          Text(stringResource(R.string.continue_help), style = MaterialTheme.typography.bodyMedium)
+          Text(stringResource(if (checkQuick) R.string.check_quick_help else if (case.quick) R.string.retry_quick_help else R.string.continue_help), style = MaterialTheme.typography.bodyMedium)
           OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.continue_note)) })
-          Button({ onContinue(note) }, enabled = canContinue) { Text(stringResource(R.string.continue_button)) }
+          Button({ onContinue(note) }, enabled = canContinue) { Text(stringResource(if (checkQuick) R.string.new_start else R.string.continue_button)) }
           Text(stringResource(R.string.case_reverse_help), style = MaterialTheme.typography.bodyMedium)
           OutlinedButton(onReverseSearch) { Text(stringResource(R.string.case_reverse)) }
         }
@@ -121,12 +122,12 @@ private fun Working(case: Case, onStop: () -> Unit) = Column(Modifier.fillMaxWid
   Text(case.steps.lastOrNull()?.title ?: stringResource(R.string.notification_starting), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     maxLines = 3, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
   LinearProgressIndicator(Modifier.fillMaxWidth())
-  Text(stringResource(R.string.case_working_help), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+  Text(stringResource(if (case.quick) R.string.case_working_quick else R.string.case_working_help), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
   OutlinedButton(onStop) { Text(stringResource(R.string.stop)) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
-private fun androidx.compose.foundation.lazy.LazyListScope.answer(a: Answer, dir: File, onEnlarge: (String) -> Unit, onMap: () -> Unit, onShare: () -> Unit) {
+private fun androidx.compose.foundation.lazy.LazyListScope.answer(a: Answer, dir: File, onEnlarge: (String) -> Unit, onMap: () -> Unit, onShare: () -> Unit, quick: Boolean) {
   item {
     SelectionContainer {
       Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -144,7 +145,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.answer(a: Answer, dir
       OutlinedButton(onShare) { Icon(Icons.Filled.Share, null); Text(stringResource(R.string.case_share), Modifier.padding(start = 8.dp)) }
     }
   }
-  item { CheckNotice(a) }
+  item {
+    if (quick) Notice(stringResource(R.string.quick_text), MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, Icons.Filled.Info, stringResource(R.string.quick_title))
+    else CheckNotice(a)
+  }
   a.evidenceImage?.let { item { Picture(File(dir, it), stringResource(R.string.case_evidence), 480) { onEnlarge(it) } } }
   item { Confidence(a.confidence) }
   item { Section(stringResource(R.string.reasoning)) { SelectionContainer { Text(a.reasoning, style = MaterialTheme.typography.bodyLarge) } } }

@@ -46,6 +46,9 @@ class LlmException(message: String, val code: Int? = null) : Exception(message)
 abstract class Llm(protected val config: LlmConfig, protected val system: String, protected val tools: List<ToolSpec>) {
   protected val history = JSONArray()
 
+  /** Told why and how long a request waits, so that a pause does not look like a hang. */
+  var onWait: (String) -> Unit = {}
+
   abstract fun addUser(text: String, jpeg: ByteArray? = null)
 
   /** One output per call of the last reply, in the same order. */
@@ -90,10 +93,14 @@ abstract class Llm(protected val config: LlmConfig, protected val system: String
             }
           }
           val message = errorMessage(text).ifEmpty { "no details" }
+          val wait = r.header("retry-after")?.toLongOrNull()
+          if (r.code == 429 && ("per day" in message || wait != null && wait > MAX_WAIT)) {
+            throw LlmException("The limit of your ${config.provider.label} key for this model is used up. Choose another model in Settings, or wait. $message", 429)
+          }
           when (r.code) {
             401, 403 -> throw LlmException("${config.provider.label} rejected the API key (${r.code}): $message")
             408, 429, in 500..599 -> Failure("${config.provider.label} is not answering (${r.code}): $message",
-              r.header("retry-after")?.toLongOrNull(), r.code)
+              wait, r.code)
             else -> throw LlmException("${config.provider.label} error ${r.code}: $message")
           }
         }
@@ -101,7 +108,9 @@ abstract class Llm(protected val config: LlmConfig, protected val system: String
         Failure("Connection to ${config.provider.label} failed: ${e.message}", null, null)
       }
       if (++attempt >= ATTEMPTS || failure.code == 429 && !retryQuota) throw LlmException(failure.message, failure.code)
-      delay((failure.retryAfter?.times(1000) ?: (retryDelay shl attempt)).coerceAtMost(120_000))
+      val pause = (failure.retryAfter?.times(1000) ?: (retryDelay shl attempt)).coerceAtMost(MAX_WAIT * 1000)
+      onWait("${failure.message.take(160)} Trying again in ${pause / 1000} s.")
+      delay(pause)
     }
   }
 
@@ -117,6 +126,7 @@ abstract class Llm(protected val config: LlmConfig, protected val system: String
   }.take(400)
 
   companion object {
+    private const val MAX_WAIT = 120L // seconds
     private const val ATTEMPTS = 6 // the waits add up to 62 s, longer than a per-minute limit
     private val JSON = "application/json".toMediaType()
     internal var retryDelay = 1000L

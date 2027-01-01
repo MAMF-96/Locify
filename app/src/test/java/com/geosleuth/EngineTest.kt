@@ -81,6 +81,14 @@ class EngineTest {
     assertNull(tools.answer!!.lat)
   }
 
+  @Test fun aQuickAnswerNeedsNoBoardAndIsNotCalledChecked() {
+    tools = Tools(host, dir, quick = true)
+    assertEquals(listOf("view_image", "finish"), tools.specs.map { it.name })
+    val llm = FakeLlm(reply(call("finish", """{"conclusion":"Cairo","lat":30.04,"lon":31.22,"radius_m":500,"reasoning":"r","missing":"m"}""")))
+    assertEquals(Check.NOT_RUN, agent(llm).check)
+    assertTrue("10 replies" in llm.users.first() && host.ran.isEmpty())
+  }
+
   @Test fun impossiblePositionsAreRejected() {
     for (p in listOf(""""lat":95,"lon":2,"radius_m":5""", """"lat":5,"radius_m":5""", """"lat":5,"lon":2""")) {
       run("finish", """{"conclusion":"x","reasoning":"r","missing":"",$p}""")

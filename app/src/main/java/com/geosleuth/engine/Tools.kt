@@ -22,8 +22,9 @@ private class BadCall(message: String) : Exception(message)
 /**
  * The tools the model works with. Everything it can touch lies in the case folder (read and write) or the skill
  * folder (read only): web pages it reads may try to talk it into something, so the limits are enforced here.
+ * [quick]: the model only zooms and answers, so there is no board and nothing to check.
  */
-class Tools(private val host: SkillHost, private val dir: File) {
+class Tools(private val host: SkillHost, private val dir: File, val quick: Boolean = false) {
   private val skill = host.skillDir
   private var imageBytes = 0L
   private var failedChecks = 0
@@ -64,7 +65,7 @@ class Tools(private val host: SkillHost, private val dir: File) {
         "missing" to json("type" to "string", "description" to "What was not checked or could not be settled, and what would settle it"),
         "evidence_image" to json("type" to "string", "description" to "Output of evidence.py"),
         required = listOf("conclusion", "reasoning", "missing"))),
-  )
+  ).filter { !quick || it.name in QUICK }
 
   fun describe(call: ToolCall): Step = when (call.name) {
     "run_script" -> Step(StepKind.SCRIPT, "${call.args.optString("script")} ${args(call.args).firstOrNull().orEmpty()}".trim(), args(call.args).joinToString(" "))
@@ -168,7 +169,7 @@ class Tools(private val host: SkillHost, private val dir: File) {
       output = (mismatch + r.output.trim()).joinToString("\n")
       check = if (r.code == 0 && mismatch.isEmpty() && "Result: pass" in r.output) Check.PASSED else Check.FAILED
     }
-    if (check != Check.PASSED && failedChecks++ == 0) {
+    if (!quick && check != Check.PASSED && failedChecks++ == 0) {
       throw BadCall("Not accepted yet. Fix what can be fixed, then call finish again; the second answer is final and shown with this check result.\n$output")
     }
     val levels = a.optJSONObject("confidence")?.strings().orEmpty().filterKeys { it in LEVELS }
@@ -180,6 +181,7 @@ class Tools(private val host: SkillHost, private val dir: File) {
   companion object {
     val LEVELS = listOf("city", "area", "road", "building", "floor")
     const val CACHE = ".geo-cache"
+    private val QUICK = setOf("view_image", "finish")
     private const val SKILL_VAR = "\${CLAUDE_SKILL_DIR}/"
     private const val VIEW_SIDE = 1568
     private const val READ_LIMIT = 24_000
