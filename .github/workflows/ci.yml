@@ -68,6 +68,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
+            timeout 180 sh -c 'until adb shell ping -c 1 -W 1 huggingface.co 2>&1 | grep -q "^PING"; do sleep 2; done'
             ./gradlew :app:connectedDebugAndroidTest
             adb uninstall com.aistudio.applet.wvyota || true
             python .github/e2e/e2e.py case app/build/outputs/apk/release/app-release.apk

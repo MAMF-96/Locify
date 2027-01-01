@@ -28,7 +28,9 @@ jobs:
           api-level: 34
           arch: x86_64
           disable-animations: true
-          script: python3 .github/e2e/e2e.py update old.apk "$NEW"
+          script: |
+            timeout 180 sh -c 'until adb shell ping -c 1 -W 1 github.com 2>&1 | grep -q "^PING"; do sleep 2; done'
+            python3 .github/e2e/e2e.py update old.apk "$NEW"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
