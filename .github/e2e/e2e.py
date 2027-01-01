@@ -151,15 +151,18 @@ def case(apk):
     shot("1-settings")
     tap("^Back$")
     tap("^New case$")
-    tap(r"^rue\.jpg")
+    wait(r"^rue\.jpg")
+    shot("2-picker")
+    box = find(r"^rue\.jpg")
+    adb("shell", "input", "tap", str((box[0] + box[2]) // 2), str(box[3] - 6))  # the name; the picture opens a preview
     wait("already know", 120)  # first start of Python
-    shot("2-new")
+    shot("3-new")
     tap("I took this photo", scroll=True)
     tap("^Start investigation$", scroll=True)
     tap("^Allow$", 20)
-    shot("3-running")
+    shot("4-running")
     wait(re.escape(CONCLUSION), 400)
-    shot("4-answer")
+    shot("5-answer")
     wait("^Board check", 20)
     bad = [(want, got[:3000]) for (_, want), got in zip(SCRIPT, Model.log) if want and want not in got]
     (OUT / "tool-output.txt").write_text("\n\n=====\n".join(Model.log))
