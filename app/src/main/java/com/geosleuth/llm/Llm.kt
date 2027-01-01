@@ -19,7 +19,7 @@ import org.json.JSONObject
 
 enum class Provider(val label: String, val keyPage: String, val defaultModel: String) {
   ANTHROPIC("Anthropic Claude", "https://platform.claude.com/settings/keys", "claude-opus-5-6"),
-  GEMINI("Google Gemini", "https://aistudio.google.com/apikey", "gemini-4-neon"),
+  GEMINI("Google Gemini", "https://aistudio.google.com/apikey", "gemini-4-hydrogen"),
   OPENAI("OpenAI", "https://platform.openai.com/api-keys", "gpt-6.2-sol"),
   CUSTOM("OpenAI-compatible server", "", ""),
 }
@@ -37,7 +37,7 @@ class ToolOutput(val text: String, val jpeg: ByteArray? = null, val isError: Boo
 class Reply(val text: String, val calls: List<ToolCall>, val cutOff: Boolean, val tokens: Long)
 
 /** [message] is shown to the user as it is. */
-class LlmException(message: String) : Exception(message)
+class LlmException(message: String, val code: Int? = null) : Exception(message)
 
 /**
  * One conversation. The history stays in the provider's own format and only ever grows: providers sign their
@@ -65,8 +65,8 @@ abstract class Llm(protected val config: LlmConfig, protected val system: String
     return data.objects().map { it.getString("id") }
   }
 
-  protected suspend fun post(path: String, body: JSONObject) =
-    request(build(path) { post(body.toString().toRequestBody(JSON)) })
+  protected suspend fun post(path: String, body: JSONObject, retryQuota: Boolean = true) =
+    request(build(path) { post(body.toString().toRequestBody(JSON)) }, retryQuota)
 
   protected suspend fun get(path: String) = request(build(path) { })
 
@@ -76,7 +76,7 @@ abstract class Llm(protected val config: LlmConfig, protected val system: String
     throw LlmException("The server address or the API key contains characters that are not allowed.")
   }
 
-  private suspend fun request(request: Request): JSONObject {
+  private suspend fun request(request: Request, retryQuota: Boolean = true): JSONObject {
     var attempt = 0
     while (true) {
       val failure = try {
@@ -93,19 +93,19 @@ abstract class Llm(protected val config: LlmConfig, protected val system: String
           when (r.code) {
             401, 403 -> throw LlmException("${config.provider.label} rejected the API key (${r.code}): $message")
             408, 429, in 500..599 -> Failure("${config.provider.label} is not answering (${r.code}): $message",
-              r.header("retry-after")?.toLongOrNull())
+              r.header("retry-after")?.toLongOrNull(), r.code)
             else -> throw LlmException("${config.provider.label} error ${r.code}: $message")
           }
         }
       } catch (e: IOException) {
-        Failure("Connection to ${config.provider.label} failed: ${e.message}", null)
+        Failure("Connection to ${config.provider.label} failed: ${e.message}", null, null)
       }
-      if (++attempt >= ATTEMPTS) throw LlmException(failure.message)
+      if (++attempt >= ATTEMPTS || failure.code == 429 && !retryQuota) throw LlmException(failure.message, failure.code)
       delay((failure.retryAfter?.times(1000) ?: (retryDelay shl attempt)).coerceAtMost(120_000))
     }
   }
 
-  private class Failure(val message: String, val retryAfter: Long?)
+  private class Failure(val message: String, val retryAfter: Long?, val code: Int?)
 
   private fun errorMessage(body: String): String = try {
     when (val error = JSONObject(body).opt("error")) {
@@ -117,7 +117,7 @@ abstract class Llm(protected val config: LlmConfig, protected val system: String
   }.take(400)
 
   companion object {
-    private const val ATTEMPTS = 5
+    private const val ATTEMPTS = 6 // the waits add up to 62 s, longer than a per-minute limit
     private val JSON = "application/json".toMediaType()
     internal var retryDelay = 1000L
 

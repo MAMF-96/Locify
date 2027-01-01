@@ -101,6 +101,17 @@ class LlmTest {
     assertEquals("Ag==", input.getJSONObject(3).getJSONArray("result").getJSONObject(1).getString("data"))
   }
 
+  @Test fun geminiWorksWithAKeyThatMayNotSearch() = runBlocking {
+    server.enqueue(MockResponse().setResponseCode(429).setBody("""{"error":{"message":"quota"}}"""))
+    repeat(2) { server.enqueue(MockResponse().setBody("""{"status":"completed","steps":[{"type":"model_output","content":[{"type":"text","text":"ok"}]}]}""")) }
+    val llm = llm(Provider.GEMINI)
+    llm.addUser("hi")
+    repeat(2) { assertEquals("ok", llm.next().text) }
+    val searches = List(3) { "google_search" in server.takeRequest().body.readUtf8() }
+    assertEquals(listOf(true, false, false), searches)
+    assertEquals(3, server.requestCount)
+  }
+
   @Test fun customServerPutsImagesAfterAllToolResults() {
     val sent = roundTrip(llm(Provider.CUSTOM),
       """{"choices":[{"finish_reason":"tool_calls","message":{"role":"assistant","content":null,"tool_calls":[{"id":"c1","type":"function","function":{"name":"look","arguments":"{\"x\":\"7\"}"}}]}}]}""",

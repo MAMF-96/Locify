@@ -74,7 +74,7 @@ Use it only for photos you took or may analyze, and never to find or harass a pe
 
 - Reverse image search (`revimg.py`) needs a desktop browser and is not available. The case screen can hand the photo to another app, such as Google Lens, and you can add what you find under Continue.
 - On-device OCR reads Latin, Chinese, Japanese and Korean. For other scripts the AI model reads the photo itself.
-- OpenAI-compatible servers get no web search.
+- OpenAI-compatible servers get no web search. Neither do Gemini keys on the free tier, because Google offers search to paid projects only.
 - The app runs on 64-bit devices only (ARM and x86_64).
 - Android 15 and later allow six hours of background work per day.
 - Python 3.10 no longer receives security fixes, and the OpenCV build for it does not support devices with 16 KB memory pages. Newer Python versions have no OpenCV build for Android yet.
