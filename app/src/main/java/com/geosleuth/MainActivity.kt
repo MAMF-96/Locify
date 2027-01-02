@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
         onSettings = { model.screen.value = Screen.Settings },
         onStart = { hint, quick ->
           if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-          model.create(hint, quick)?.let { InvestigationService.start(this, it) }
+          model.create(hint, quick)?.let { InvestigationService.start(this, it, quick) }
         },
       )
       is Screen.Case -> cases.firstOrNull { it.id == s.id }?.let { case ->
@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
           case, app.cases.dir(case.id), canContinue = !running && preferences.ready,
           onBack = model::back,
           onStop = { InvestigationService.stop(this, case.id) },
-          onContinue = { note -> InvestigationService.start(this, case, continued = true, note = note) },
+          onContinue = { note, quick -> InvestigationService.start(this, case, quick, continued = true, note = note) },
           onMap = ::openMap,
           onShare = { share(case, it) },
           onReverseSearch = { send(File(app.cases.dir(case.id), PhotoImport.PREVIEW), null) },

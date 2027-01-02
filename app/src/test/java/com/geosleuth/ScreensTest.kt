@@ -64,8 +64,8 @@ class ScreensTest {
     }
   }
 
-  private fun caseScreen(c: Case, onMap: (Answer) -> Unit = {}, onStop: () -> Unit = {}) = @androidx.compose.runtime.Composable {
-    CaseScreen(c, File("."), true, {}, onStop, {}, onMap, {}, {})
+  private fun caseScreen(c: Case, onMap: (Answer) -> Unit = {}, onStop: () -> Unit = {}, onContinue: (String, Boolean) -> Unit = { _, _ -> }) = @androidx.compose.runtime.Composable {
+    CaseScreen(c, File("."), true, {}, onStop, onContinue, onMap, {}, {})
   }
 
   @Test fun answerShowsPositionCheckAndConfidence() {
@@ -88,6 +88,13 @@ class ScreensTest {
     show("quick", caseScreen(case.copy(quick = true, answer = answer.copy(check = Check.NOT_RUN))))
     compose.onNodeWithText("Quick answer, not checked").assertIsDisplayed()
     compose.onNodeWithText("Board check", substring = true).assertDoesNotExist()
+  }
+
+  @Test fun aFailedInvestigationOffersAQuickAnswer() {
+    var quick: Boolean? = null
+    show("failed", caseScreen(case.copy(status = Status.FAILED, error = "limit", answer = null), onContinue = { _, q -> quick = q }))
+    compose.onNodeWithText("Quick answer").performScrollTo().performClick()
+    assertEquals(true, quick)
   }
 
   @Test fun aRunningCaseCanBeStopped() {

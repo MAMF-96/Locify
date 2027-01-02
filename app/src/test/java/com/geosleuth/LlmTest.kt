@@ -112,6 +112,21 @@ class LlmTest {
     assertEquals(3, server.requestCount)
   }
 
+  @Test fun aFreeGeminiKeyGoesOnWithAnotherModelWhenTheDayIsUsedUp() = runBlocking {
+    val usedUp = { MockResponse().setResponseCode(429).setBody("""{"error":{"message":"Rate limit exceeded (limit: 20 requests per day on Free Tier)"}}""") }
+    repeat(3) { server.enqueue(usedUp()) } // with search, without, second model
+    server.enqueue(MockResponse().setResponseCode(404))
+    repeat(2) { server.enqueue(MockResponse().setBody("""{"status":"completed","steps":[]}""")) }
+    val notes = mutableListOf<String>()
+    val llm = Llm.create(LlmConfig(Provider.GEMINI, "k", "gemini-4-hydrogen"), "s", emptyList(), server.url("/").toString().trimEnd('/'))
+    llm.onWait = notes::add
+    llm.addUser("hi")
+    repeat(2) { llm.next() }
+    val models = List(6) { org.json.JSONObject(server.takeRequest().body.readUtf8()).getString("model") }
+    assertEquals(listOf("gemini-4-hydrogen", "gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.6-flash"), models)
+    assertEquals(3, notes.size)
+  }
+
   @Test fun aUsedUpDayIsReportedAtOnceAndOtherWaitsAreAnnounced() = runBlocking {
     repeat(2) { server.enqueue(MockResponse().setResponseCode(429).setBody("""{"error":{"message":"limit: 20 requests per day"}}""")) }
     val gemini = llm(Provider.GEMINI).apply { addUser("hi") }

@@ -45,7 +45,7 @@
     <string name="quick_text">The AI model estimated this from the photo alone. Nothing was compared with maps, satellite images or street view.</string>
     <string name="check_quick_title">Check this answer</string>
     <string name="check_quick_help">The full investigation tests it with the geo-sleuth tools. It takes several minutes and many model calls.</string>
-    <string name="retry_quick_help">Tries the quick answer again, with what you add here.</string>
+    <string name="retry_help">A quick answer needs only a few model calls. The full investigation is slow and goes on from the saved candidate board, if there is one.</string>
     <string name="case_radius">within %1$s</string>
     <string name="case_heading">facing %1$d°</string>
     <string name="case_time">Taken: %1$s</string>

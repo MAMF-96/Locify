@@ -77,7 +77,7 @@ import kotlin.math.roundToInt
 @Composable
 fun CaseScreen(
   case: Case, dir: File, canContinue: Boolean,
-  onBack: () -> Unit, onStop: () -> Unit, onContinue: (String) -> Unit,
+  onBack: () -> Unit, onStop: () -> Unit, onContinue: (String, Boolean) -> Unit,
   onMap: (Answer) -> Unit, onShare: (Answer) -> Unit, onReverseSearch: () -> Unit,
 ) = Page(stringResource(R.string.case_title), onBack) { padding ->
   val running = case.status == Status.RUNNING
@@ -89,16 +89,21 @@ fun CaseScreen(
     item { Picture(File(dir, PhotoImport.PREVIEW), stringResource(R.string.case_photo), if (case.answer == null) 300 else 180) { enlarged = PhotoImport.PREVIEW } }
     if (running) item { Working(case, onStop) }
     case.error?.let { item { Notice(it, MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer, Icons.Filled.Warning, statusText(case.status)) } }
-    if (case.status == Status.STOPPED) item { Notice(stringResource(if (case.quick) R.string.retry_quick_help else R.string.continue_help), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface, Icons.Filled.Info, statusText(case.status)) }
+    if (case.status == Status.STOPPED) item { Notice(stringResource(R.string.retry_help), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface, Icons.Filled.Info, statusText(case.status)) }
     case.answer?.takeIf { !running }?.let { a -> answer(a, dir, { enlarged = it }, { onMap(a) }, { onShare(a) }, case.quick) }
     if (!running) {
       item {
         val checkQuick = case.quick && case.answer != null
         Section(stringResource(if (checkQuick) R.string.check_quick_title else R.string.continue_title)) {
           var note by rememberSaveable { mutableStateOf("") }
-          Text(stringResource(if (checkQuick) R.string.check_quick_help else if (case.quick) R.string.retry_quick_help else R.string.continue_help), style = MaterialTheme.typography.bodyMedium)
+          Text(stringResource(if (checkQuick) R.string.check_quick_help else if (case.answer == null) R.string.retry_help else R.string.continue_help), style = MaterialTheme.typography.bodyMedium)
           OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.continue_note)) })
-          Button({ onContinue(note) }, enabled = canContinue) { Text(stringResource(if (checkQuick) R.string.new_start else R.string.continue_button)) }
+          if (case.answer == null) {
+            Button({ onContinue(note, true) }, enabled = canContinue) { Text(stringResource(R.string.new_quick)) }
+            OutlinedButton({ onContinue(note, false) }, enabled = canContinue) { Text(stringResource(R.string.new_start)) }
+          } else {
+            Button({ onContinue(note, false) }, enabled = canContinue) { Text(stringResource(if (checkQuick) R.string.new_start else R.string.continue_button)) }
+          }
           Text(stringResource(R.string.case_reverse_help), style = MaterialTheme.typography.bodyMedium)
           OutlinedButton(onReverseSearch) { Text(stringResource(R.string.case_reverse)) }
         }

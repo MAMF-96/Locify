@@ -37,7 +37,7 @@ class ToolOutput(val text: String, val jpeg: ByteArray? = null, val isError: Boo
 class Reply(val text: String, val calls: List<ToolCall>, val cutOff: Boolean, val tokens: Long)
 
 /** [message] is shown to the user as it is. */
-class LlmException(message: String, val code: Int? = null) : Exception(message)
+class LlmException(message: String, val code: Int? = null, val dayUsedUp: Boolean = false) : Exception(message)
 
 /**
  * One conversation. The history stays in the provider's own format and only ever grows: providers sign their
@@ -95,13 +95,13 @@ abstract class Llm(protected val config: LlmConfig, protected val system: String
           val message = errorMessage(text).ifEmpty { "no details" }
           val wait = r.header("retry-after")?.toLongOrNull()
           if (r.code == 429 && ("per day" in message || wait != null && wait > MAX_WAIT)) {
-            throw LlmException("The limit of your ${config.provider.label} key for this model is used up. Choose another model in Settings, or wait. $message", 429)
+            throw LlmException("The limit of your ${config.provider.label} key for this model is used up. Choose another model in Settings, or wait. $message", 429, dayUsedUp = true)
           }
           when (r.code) {
             401, 403 -> throw LlmException("${config.provider.label} rejected the API key (${r.code}): $message")
             408, 429, in 500..599 -> Failure("${config.provider.label} is not answering (${r.code}): $message",
               wait, r.code)
-            else -> throw LlmException("${config.provider.label} error ${r.code}: $message")
+            else -> throw LlmException("${config.provider.label} error ${r.code}: $message", r.code)
           }
         }
       } catch (e: IOException) {

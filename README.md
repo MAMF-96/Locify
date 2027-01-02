@@ -79,7 +79,7 @@ Use it only for photos you took or may analyze, and never to find or harass a pe
 
 - Reverse image search (`revimg.py`) needs a desktop browser and is not available. The case screen can hand the photo to another app, such as Google Lens, and you can add what you find under Continue.
 - On-device OCR reads Latin, Chinese, Japanese and Korean. For other scripts the AI model reads the photo itself.
-- Free keys have a small daily limit. In January 2027 Google's free tier allowed 20 requests a day for `gemini-4-hydrogen`: enough for a few quick answers, not for a full investigation.
+- Free keys have a small daily limit. In January 2027 Google's free tier allowed 20 requests a day for `gemini-4-hydrogen`: enough for a few quick answers, not for a full investigation. When a model's free day is used up, the app goes on with the next free Gemini model and says so in the steps.
 - OpenAI-compatible servers get no web search. Neither do Gemini keys on the free tier, because Google offers search to paid projects only.
 - The app runs on 64-bit devices only (ARM and x86_64).
 - Android 15 and later allow six hours of background work per day.

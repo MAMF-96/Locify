@@ -63,7 +63,7 @@ class InvestigationService : Service() {
       val lock = getSystemService<PowerManager>()!!.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "geosleuth:investigation")
       lock.acquire(MAX_HOURS * 3_600_000L)
       try {
-        investigate(id, intent.getBooleanExtra(CONTINUE, false), intent.getStringExtra(NOTE).orEmpty())
+        investigate(id, intent.getBooleanExtra(CONTINUE, false), intent.getBooleanExtra(QUICK, false), intent.getStringExtra(NOTE).orEmpty())
       } finally {
         lock.release()
         ServiceCompat.stopForeground(this@InvestigationService, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -80,18 +80,16 @@ class InvestigationService : Service() {
 
   override fun onDestroy() = scope.cancel()
 
-  private suspend fun investigate(id: String, continued: Boolean, note: String) {
+  private suspend fun investigate(id: String, continued: Boolean, quick: Boolean, note: String) {
     val store = app.cases
-    val case = store[id] ?: return
+    val case = store[id]?.copy(quick = quick) ?: return
     val dir = store.dir(id)
     val config = app.settings.config()
     fun log(step: Step) {
       store.update(id) { it.copy(steps = it.steps + step) }
       notify(PROGRESS_ID, progress(id, step.title.take(120)))
     }
-    // Continuing a quick answer means checking it with the full investigation
-    val quick = case.quick && case.answer == null
-    store.save(case.copy(status = Status.RUNNING, error = null, model = config.model, quick = quick))
+    store.save(case.copy(status = Status.RUNNING, error = null, model = config.model))
     try {
       if (config.key.isEmpty() && config.provider != Provider.CUSTOM) throw LlmException(getString(R.string.error_no_key))
       if (note.isNotBlank()) log(Step(StepKind.NOTE, getString(R.string.log_user_note, note)))
@@ -161,6 +159,7 @@ class InvestigationService : Service() {
     private const val CASE = "case"
     private const val CONTINUE = "continue"
     private const val NOTE = "note"
+    private const val QUICK = "quick"
     private const val STOP = "stop"
     private const val PROGRESS = "progress"
     private const val DONE = "done"
@@ -170,8 +169,8 @@ class InvestigationService : Service() {
 
     private fun intent(context: Context, id: String) = Intent(context, InvestigationService::class.java).putExtra(CASE, id)
 
-    fun start(context: Context, case: Case, continued: Boolean = false, note: String = "") =
-      ContextCompat.startForegroundService(context, intent(context, case.id).putExtra(CONTINUE, continued).putExtra(NOTE, note))
+    fun start(context: Context, case: Case, quick: Boolean, continued: Boolean = false, note: String = "") =
+      ContextCompat.startForegroundService(context, intent(context, case.id).putExtra(CONTINUE, continued).putExtra(NOTE, note).putExtra(QUICK, quick))
 
     fun stop(context: Context, id: String) {
       context.startService(intent(context, id).setAction(STOP))
